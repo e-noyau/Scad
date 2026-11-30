@@ -14,9 +14,9 @@ Parametric two-piece `19"` `1U` rack mount (`482.2 × 160.0 × 43.66 mm`) built 
 ## Key Design Notes
 
 - **4 Self-Wedging (`2°`) Vertical Sliding Dovetails + `M3` Cross-Bolts (`X = +3.5 mm`):** Male `20°` dovetail tails sit on the heavier **Right (EliteDesk) half** and taper **`2.0°` narrower toward `Z = 0`**. When you drop the EliteDesk half straight down into the Left half's matching tapered sockets, gravity wedges all 4 joints tight against `X` pull-apart, `Y` shear, and `-Z` sag right at `Z = 0` before adding any screws — while giving a generous `~1.5 mm` lead-in gap at the top of the stroke. Four `M3 × 16 mm` socket-head bolts into heat-set brass inserts then clamp the spine and lock vertical lift.
-- **Why `keystone_count = 1` default (and why `2` is available):** Only `1` RJ45 Cat6 coupler keystone is needed for Ethernet (`keystone_count = 1`). Setting `keystone_count = 2` adds a second upright keystone slot right next to it — ideal for a **front HDMI "crash-cart" port** wired with an internal `DisplayPort → HDMI` pigtail from the EliteDesk's rear DisplayPort so you can attach a field monitor without reaching behind the rack.
+- **Why `keystone_count = 1` default (and why `2` is available):** Only `1` RJ45 Cat6 coupler keystone is needed for Ethernet (`keystone_count = 1`). Setting `keystone_count = 2` adds a second upright keystone slot right next to it — ideal for a **front HDMI "crash-cart" port** wired with an internal `DisplayPort → HDMI` pigtail from the EliteDesk's rear DisplayPort so you can attach a field monitor without reaching behind the rack. Each active keystone includes **3 rear zip-tie points**: a low floor loop (`Y = 36`), an elevated `U`-saddle strain-relief pillar behind the plug boot (`Y = 66`), and a rear edge loop (`Y = 150`).
 - **Rubber Feet & VESA Clearance:** Raised `2.0 mm` VESA pads put the chassis bottom at `Z = 6.0 mm`, clearing the `~1.5 mm` factory rubber pads while keeping chassis top height at `40.2 mm` (`3.46 mm` clear inside `43.66 mm` 1U). Front-to-back `±3.75 mm` VESA slots let the bezel align flush at `Y = 0`.
-- **Support-Free Geometry:** Vertical dovetails extrude straight up from `Z = 0` with `0.8 mm` `45°` bottom chamfers (clearing PEI first-layer squish), horizontal bolt holes use `45°` teardrop tops, rear keystone latch pockets use peaked roofs, and zip-tie tunnels bridge only `5.8 mm` horizontally above a solid `1.4 mm` bottom skin.
+- **Support-Free Geometry:** Vertical dovetails extrude straight up from `Z = 0` with `0.8 mm` `45°` bottom chamfers (clearing PEI first-layer squish), horizontal bolt holes use `45°` teardrop tops, rear keystone latch pockets and zip-tie tunnels use `45°` peaked roofs above solid `Z = 0` bottoms, and PSU strap tunnels bridge only `5.8 mm` horizontally above a solid `1.4 mm` bottom skin.
 
 ## Hardware BOM
 
@@ -24,7 +24,7 @@ Parametric two-piece `19"` `1U` rack mount (`482.2 × 160.0 × 43.66 mm`) built 
 - **4× `M3 × 16 mm` socket-head cap screws** (or `M3 × 14 mm` without washers) locking the wedged dovetail spine
 - **4× `M4 × 10 mm` flat countersunk (`90°` CSK) screws** for bottom `100 × 100 mm` VESA holes (`vesa_screw_style = "countersunk"` → safe `4.0 mm` thread engagement)
 - **4× `M6` rack screws + cage nuts** for mounting into the 19" Extralink rack rails at `U10`
-- **3–5× `4.8 mm` nylon zip-ties** for strapping the HP `90 W` / `135 W` brick and strain-relieving the rear cord
+- **4–7× `4.8 mm` nylon zip-ties** for strapping the HP `90 W` / `135 W` brick and locking each keystone patch cord onto its rear strain-relief saddle/loops
 - **1× (or 2×) snap-in Keystone jack** (Cat6 RJ45 coupler, plus optional HDMI female-to-female coupler)
 
 ## Slicer & Printing Recommendations (PETG / ASA Only)

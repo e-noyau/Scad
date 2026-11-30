@@ -294,6 +294,52 @@ module keystone_cutout_negative(x_c) {
                 ]);
 }
 
+// Self-supporting X-axis zip-tie tunnel (5.4 mm wide in Y, 45-deg peaked roof)
+module ks_ziptie_x_tunnel(x_c, y_c, z_bot, w = 18.0) {
+    translate([x_c, y_c, z_bot])
+        rotate([90, 0, 90])
+            linear_extrude(height = w, center = true)
+                polygon([
+                    [-2.7, 0.0],
+                    [ 2.7, 0.0],
+                    [ 2.7, 2.0],
+                    [ 0.0, 4.7],
+                    [-2.7, 2.0]
+                ]);
+}
+
+// Per-keystone rear cable strain-relief bosses (Y = 36 low loop, Y = 66 elevated U-saddle, Y = 150 rear loop)
+module keystone_cable_ties_positive(x_c) {
+    // Point 1 & 3: Low-profile floor tie blocks (Z = 3.8..9.0 mm)
+    for (y_tie = [36.0, 150.0]) {
+        translate([x_c, y_tie, (3.8 + 9.0) / 2])
+            cuboid([13.0, 10.0, 5.2], rounding = 1.2, edges = TOP);
+    }
+    // Point 2: Elevated U-saddle strain-relief pillar directly behind RJ45/HDMI plug boot
+    translate([x_c, 66.0, 5.5])
+        cuboid([16.0, 13.0, 3.4], rounding = 1.5, edges = TOP); // Z = 3.8..7.2 flared base foot
+    translate([x_c, 66.0, (3.8 + 21.0) / 2])
+        cuboid([14.0, 10.0, 17.2], rounding = 1.2, edges = "Z"); // Z = 3.8..21.0 saddle body
+}
+
+module keystone_cable_ties_negative(x_c) {
+    // Low-profile floor zip-tie tunnels (solid 2.0 mm Z=0 bottom skin, peak Z=6.7)
+    for (y_tie = [36.0, 150.0]) {
+        ks_ziptie_x_tunnel(x_c, y_tie, 2.0, 16.0);
+    }
+    // Top U-cradle along Y on elevated pillar (saddle floor Z = 17.0, side horns Z = 21.0)
+    translate([x_c, 66.0, 21.0])
+        rotate([90, 0, 0])
+            cylinder(h = 14.0, d = 8.0, center = true);
+    // Horizontal X zip-tie tunnel beneath U-saddle (Z = 10.0..14.7; 2.3 mm solid floor below cradle)
+    ks_ziptie_x_tunnel(x_c, 66.0, 10.0, 18.0);
+    // Side strap indexing grooves seated directly on top of flared base foot (Z = 7.2..21.5)
+    for (dir = [-1, 1]) {
+        translate([x_c + dir * 7.0, 66.0, (7.2 + 21.5) / 2])
+            cuboid([1.6, 5.6, 14.3]);
+    }
+}
+
 // Rack ear mounting slots at +/- 232.55 mm
 module rack_ear_slots(x_c) {
     for (z_c = [rack_h / 2 - ear_vert_span / 2, rack_h / 2 + ear_vert_span / 2]) {
@@ -379,10 +425,11 @@ module left_half() {
             // 6. Reinforced Left socket spine (X = [-11.5, +3.5], 43.66 -> 24.0 mm height)
             spine_beam(spine_l_x, split_x);
 
-            // 7. Keystone rear housings
+            // 7. Keystone rear housings & per-keystone cable strain-relief posts
             if (keystone_count > 0) {
                 for (i = [0 : keystone_count - 1]) {
                     keystone_housing_positive(ks_first_x - i * ks_pitch);
+                    keystone_cable_ties_positive(ks_first_x - i * ks_pitch);
                 }
             }
         }
@@ -391,10 +438,11 @@ module left_half() {
         // Left rack ear M6 slots (X = -232.55)
         rack_ear_slots(-ear_hole_span / 2);
 
-        // Keystone cutout(s)
+        // Keystone cutout(s) & rear cable zip-tie tunnels / U-saddles
         if (keystone_count > 0) {
             for (i = [0 : keystone_count - 1]) {
                 keystone_cutout_negative(ks_first_x - i * ks_pitch);
+                keystone_cable_ties_negative(ks_first_x - i * ks_pitch);
             }
         }
 
