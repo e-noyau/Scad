@@ -310,10 +310,10 @@ module rack_ear_slots(x_c) {
 module vesa_hole_cutout(x_c, y_c) {
     slot_w = 4.6;
     slot_len = slot_w + 2 * vesa_slot_travel; // 12.1 mm total slot travel
-    // Upper M4 slot through pad & floor
+    // Upper M4 slot through pad & floor (oriented front-to-back along Y)
     translate([x_c, y_c, -0.5])
         linear_extrude(height = pc_floor_z + 1.5)
-            stadium_2d(slot_len, slot_w);
+            stadium_2d(slot_w, slot_len);
 
     if (vesa_screw_style == "countersunk") {
         // Slotted 90-deg countersink from Z = 0 (9.2 mm wide) tapering up to Z = 2.3 (4.6 mm wide)
@@ -330,7 +330,7 @@ module vesa_hole_cutout(x_c, y_c) {
         cb_len = cb_w + 2 * vesa_slot_travel;
         translate([x_c, y_c, -0.05])
             linear_extrude(height = 3.25)
-                stadium_2d(cb_len, cb_w);
+                stadium_2d(cb_w, cb_len);
     }
 }
 
