@@ -74,8 +74,6 @@ vesa_pitch = 100.0;
 vesa_front_y = (pc_d - vesa_pitch) / 2;            // 37.5 mm from front bezel (Y = 0)
 vesa_pad_h = (vesa_screw_style == "recessed_bridge") ? 3.0 : 2.0; // Z_pc = 6.0 (CSK) or 7.0 (bridge)
 pc_floor_z = floor_t + vesa_pad_h;                 // Clears ~1.5 mm factory rubber feet
-cheek_l_w = 5.0;                                   // Inner left cheek X = [33.7, 38.7]
-cheek_h = 13.0;                                    // Z = [0, 13.0]
 
 // --- Central split spine & 4 vertical self-wedging dovetails ---
 // Male tails protrude -X from heavy Right half into Left sockets:
@@ -454,9 +452,7 @@ module left_half() {
 module right_half() {
     right_w = (rack_w / 2) - split_x;               // 237.6 mm faceplate right of split_x
     right_tray_w = (tray_w / 2) - split_x;          // 219.5 mm tray width behind faceplate
-    bay_left_x = pc_cx - pc_bay_w / 2;              // +38.7 mm
     bay_right_x = pc_cx + pc_bay_w / 2;             // +217.3 mm
-    cheek_left_x = bay_left_x - cheek_l_w;          // +33.7 mm
 
     difference() {
         union() {
@@ -476,11 +472,7 @@ module right_half() {
                 }
             }
 
-            // 4. Inner left side alignment cheek (starts behind front spine bolts: Y = 27.5..160)
-            translate([cheek_left_x + cheek_l_w / 2, (27.5 + tray_d) / 2, cheek_h / 2])
-                cuboid([cheek_l_w, tray_d - 27.5, cheek_h], rounding = 1.5, edges = TOP+LEFT);
-
-            // 5. Outer right structural side wall + triangular ear gusset (X = [+217.3, +223.0])
+            // 4. Outer right structural side wall + triangular ear gusset (X = [+217.3, +223.0])
             translate([bay_right_x + 5.7 / 2, 0, 0])
                 rotate([0, 90, 0])
                     linear_extrude(height = 5.7, center = true)
@@ -492,10 +484,10 @@ module right_half() {
                             [-floor_t, tray_d]
                         ]);
 
-            // 6. Reinforced Right tail spine (X = [+3.5, +16.0], 43.66 -> 24.0 mm height)
+            // 5. Reinforced Right tail spine (X = [+3.5, +16.0], 43.66 -> 24.0 mm height)
             spine_beam(split_x, spine_r_x);
 
-            // 7. 4x 2-deg self-wedging dovetail tails protruding -X (X = +3.5 -> -3.5)
+            // 6. 4x 2-deg self-wedging dovetail tails protruding -X (X = +3.5 -> -3.5)
             all_dovetails(slop = 0);
         }
 
@@ -520,14 +512,10 @@ module right_half() {
             linear_extrude(height = floor_t + 2.0, center = true)
                 stadium_2d(58.0, 58.0);
 
-        // 4x horizontal bolt clearance bores + counterbores + cheek hex-driver access tunnels
+        // 4x horizontal bolt clearance bores + counterbores
         for (b = joint_bolts) {
             translate([0, b[0], b[1]])
                 right_bolt_bore();
-            if (b[0] >= 27.5) {
-                translate([cheek_left_x + cheek_l_w / 2, b[0], b[1]])
-                    teardrop_x_hole(insert_head_d + 1.0, cheek_l_w + 4.0);
-            }
         }
     }
 }
