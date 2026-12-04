@@ -18,8 +18,8 @@ show_ghosts = true;
 /* [Keystone Ports (Left Half)] */
 // Number of snap-in keystone jack cutouts (1 = RJ45 Ethernet; 2 = RJ45 + front HDMI crash-cart port)
 keystone_count = 1; // [0, 1, 2, 3]
-// Snap window fit tolerance added to 14.9 x 19.3 mm standard (adjust after printing test_fit.scad)
-keystone_tol = 0.20; // [0.00:0.05:0.50]
+// FDM clearance added to proven 14.9 x 16.3 mm front bezel & rear latch throat (test with test_fit.scad)
+keystone_tol = 0.15; // [0.00:0.05:0.50]
 
 /* [EliteDesk 800 G5 Mini Bay (Right Half)] */
 // Chassis width/depth/height (G4/G5/G6 Desktop Mini = 177 x 175 x 34.2 mm)
@@ -105,14 +105,15 @@ joint_bolts = [
     [117.0, 12.0]
 ];
 
-// --- Keystone geometry (vertical 1U patch panel orientation: 14.9 W x 19.3 H) ---
+// --- Keystone geometry (flush snap-in receiver: 14.9 W x 16.3 H front bezel, spring latch UP +Z) ---
 ks_pitch = 24.0;
-ks_first_x = -31.0;        // Clear of spine (-11.5) by 19.5 mm center-to-edge (8.5 mm housing gap)
-ks_zc = rack_h / 2;        // 21.83 mm centered vertically in 1U
+ks_first_x = -31.0;        // Clear of spine (-11.5) by 19.5 mm center-to-edge (8.7 mm housing gap)
+ks_zc = rack_h / 2;        // 21.83 mm front bezel centerline in 1U
 ks_w = 14.9 + keystone_tol;
-ks_h = 19.3 + keystone_tol;
-ks_lip_t = 1.6;            // Standard snap-clip retention lip thickness
-ks_housing_d = 10.5;       // Pocket depth behind front face
+ks_front_h = 16.3 + keystone_tol;
+ks_housing_d = 9.7;        // Exact flush-mount receiver depth (open air behind Y = 9.7 mm for tilt-in)
+ks_front_stop_d = 3.0;     // Front bezel shoulder depth before internal hook/latch cavity
+ks_catch_front_y = 8.35;   // Locking plane of 1.35 mm rear catch bars (Y = 8.35 .. 9.70 mm)
 
 // --- PSU zip-tie deck geometry (Left Half) ---
 psu_cx = -142.0;           // Centered between X = [-212, -72] (fits 90W 55mm & 135W 65-75mm bricks)
@@ -266,31 +267,72 @@ module right_bolt_bore() {
         teardrop_x_hole(insert_head_d, 40.0);
 }
 
-// Full-height rear keystone housing anchored cleanly to Z = 0 (zero bottom overhang)
+// Full-height rear keystone boss (Y = 0..9.7 mm, Z = 0..43.66 mm; 100% open behind Y = 9.7 mm)
 module keystone_housing_positive(x_c) {
     translate([x_c, ks_housing_d / 2, rack_h / 2])
-        cuboid([22.0, ks_housing_d, rack_h], rounding = 1.5, edges = "Z");
+        cuboid([21.6, ks_housing_d, rack_h], chamfer = 1.0, edges = [BACK+LEFT, BACK+RIGHT]);
 }
 
+// Proven asymmetric snap-in keystone receiver (spring release lever UP +Z, fixed chin hook DOWN -Z):
+//   - Y = 0.00..3.00 : 14.9 x 16.3 mm (+tol) front nose window + 50-deg top cantilever hinge ramp
+//   - Y = 3.00..8.35 : 24.75 mm tall internal hook & latch expansion cavity (+ 45-deg X-Z gable roof)
+//   - Y = 8.35..9.70 : 1.35 mm rear catch bars (19.85 mm + tol throat) with 45-deg rear entry chamfers
+//   - Y > 9.70       : completely unobstructed rear envelope for 15-25 deg tilt-in & wide jack housings
 module keystone_cutout_negative(x_c) {
-    rear_w = 17.2;
-    rear_h = 21.2;
-    roof_rise = 8.0; // ~43 deg roof overhang in Y-Z plane (peak at Z = 40.43 < 43.66)
+    z_front_bot  = ks_zc - ks_front_h / 2;
+    z_front_top  = ks_zc + ks_front_h / 2;
+    z_pocket_bot = z_front_bot - 2.45;
+    z_catch_bot  = z_front_bot;
+    z_catch_top  = z_catch_bot + 19.85 + keystone_tol;
+    z_ramp_end   = z_front_top + ks_front_stop_d * tan(50);
+    z_pocket_top = z_catch_top + 2.30;
+    rear_lead    = 0.65;
+    crown_half_w = 5.00; // 10 mm micro-bridge crown at Z = 38.43 mm (leaves 5.23 mm solid top beam)
+    crown_rise   = ks_w / 2 - crown_half_w;
 
-    // 1. Front 1.6 mm snap aperture (14.9 x 19.3 nominal + tol)
-    translate([x_c, face_t / 2 - 1.0, ks_zc])
-        cuboid([ks_w, ks_lip_t + 3.0, ks_h]);
-
-    // 2. Rear latch pocket (Y = ks_lip_t .. ks_housing_d + 1.5) with +Z peaked roof.
-    translate([x_c, ks_housing_d + 1.5, ks_zc])
-        rotate([90, 0, 0])
-            linear_extrude(height = ks_housing_d + 1.5 - ks_lip_t)
+    // 1. Main Y-Z asymmetric receiver profile extruded across X = [x_c - ks_w/2, x_c + ks_w/2]
+    translate([x_c, 0, 0])
+        rotate([90, 0, 90])
+            linear_extrude(height = ks_w, center = true)
                 polygon([
-                    [-rear_w / 2, -rear_h / 2],
-                    [ rear_w / 2, -rear_h / 2],
-                    [ rear_w / 2,  rear_h / 2],
-                    [ 0,           rear_h / 2 + roof_rise],
-                    [-rear_w / 2,  rear_h / 2]
+                    [-1.0,                     z_front_bot],
+                    [ks_front_stop_d,          z_front_bot],
+                    [ks_front_stop_d,          z_pocket_bot],
+                    [ks_catch_front_y,         z_pocket_bot],
+                    [ks_catch_front_y,         z_catch_bot],
+                    [ks_housing_d - rear_lead, z_catch_bot],
+                    [ks_housing_d,             z_catch_bot - rear_lead],
+                    [ks_housing_d + 1.5,       z_catch_bot - rear_lead],
+                    [ks_housing_d + 1.5,       z_catch_top + rear_lead],
+                    [ks_housing_d,             z_catch_top + rear_lead],
+                    [ks_housing_d - rear_lead, z_catch_top],
+                    [ks_catch_front_y,         z_catch_top],
+                    [ks_catch_front_y,         z_pocket_top],
+                    [ks_front_stop_d,          z_pocket_top],
+                    [ks_front_stop_d,          z_ramp_end],
+                    [0.0,                      z_front_top],
+                    [-1.0,                     z_front_top]
+                ]);
+
+    // 2. Self-supporting 45-deg X-Z gable roof at top of internal spring-latch pocket (Y = 3.00..8.35)
+    translate([x_c, (ks_front_stop_d + ks_catch_front_y) / 2, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height = ks_catch_front_y - ks_front_stop_d, center = true)
+                polygon([
+                    [-ks_w / 2,     z_pocket_top - 0.1],
+                    [ ks_w / 2,     z_pocket_top - 0.1],
+                    [ crown_half_w, z_pocket_top + crown_rise],
+                    [-crown_half_w, z_pocket_top + crown_rise]
+                ]);
+
+    // 3. Subtle 0.45 mm rear UP-arrow emboss into solid top beam (marks spring latch UP +Z)
+    translate([x_c, ks_housing_d - 0.20, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height = 0.55, center = true)
+                polygon([
+                    [-2.1, z_pocket_top + crown_rise + 0.6],
+                    [ 2.1, z_pocket_top + crown_rise + 0.6],
+                    [ 0.0, z_pocket_top + crown_rise + 3.8]
                 ]);
 }
 
@@ -308,34 +350,34 @@ module ks_ziptie_x_tunnel(x_c, y_c, z_bot, w = 18.0) {
                 ]);
 }
 
-// Per-keystone rear cable strain-relief bosses (Y = 36 low loop, Y = 66 elevated U-saddle, Y = 150 rear loop)
+// Per-keystone rear cable strain-relief bosses (Y = 42 low loop clearing tilt-in, Y = 70 U-saddle, Y = 150 rear loop)
 module keystone_cable_ties_positive(x_c) {
     // Point 1 & 3: Low-profile floor tie blocks (Z = 3.8..9.0 mm)
-    for (y_tie = [36.0, 150.0]) {
+    for (y_tie = [42.0, 150.0]) {
         translate([x_c, y_tie, (3.8 + 9.0) / 2])
             cuboid([13.0, 10.0, 5.2], rounding = 1.2, edges = TOP);
     }
     // Point 2: Elevated U-saddle strain-relief pillar directly behind RJ45/HDMI plug boot
-    translate([x_c, 66.0, 5.5])
+    translate([x_c, 70.0, 5.5])
         cuboid([16.0, 13.0, 3.4], rounding = 1.5, edges = TOP); // Z = 3.8..7.2 flared base foot
-    translate([x_c, 66.0, (3.8 + 21.0) / 2])
+    translate([x_c, 70.0, (3.8 + 21.0) / 2])
         cuboid([14.0, 10.0, 17.2], rounding = 1.2, edges = "Z"); // Z = 3.8..21.0 saddle body
 }
 
 module keystone_cable_ties_negative(x_c) {
     // Low-profile floor zip-tie tunnels (solid 2.0 mm Z=0 bottom skin, peak Z=6.7)
-    for (y_tie = [36.0, 150.0]) {
+    for (y_tie = [42.0, 150.0]) {
         ks_ziptie_x_tunnel(x_c, y_tie, 2.0, 16.0);
     }
     // Top U-cradle along Y on elevated pillar (saddle floor Z = 17.0, side horns Z = 21.0)
-    translate([x_c, 66.0, 21.0])
+    translate([x_c, 70.0, 21.0])
         rotate([90, 0, 0])
             cylinder(h = 14.0, d = 8.0, center = true);
     // Horizontal X zip-tie tunnel beneath U-saddle (Z = 10.0..14.7; 2.3 mm solid floor below cradle)
-    ks_ziptie_x_tunnel(x_c, 66.0, 10.0, 18.0);
+    ks_ziptie_x_tunnel(x_c, 70.0, 10.0, 18.0);
     // Side strap indexing grooves seated directly on top of flared base foot (Z = 7.2..21.5)
     for (dir = [-1, 1]) {
-        translate([x_c + dir * 7.0, 66.0, (7.2 + 21.5) / 2])
+        translate([x_c + dir * 7.0, 70.0, (7.2 + 21.5) / 2])
             cuboid([1.6, 5.6, 14.3]);
     }
 }
@@ -568,35 +610,36 @@ module right_half() {
     }
 }
 
-// Optional snap-in blanking plug for an unused keystone cutout (support-free bevelled latches)
+// Optional flush snap-in blank insert for an unused keystone port (prints flat on side Z = 0, zero supports)
 module keystone_blank() {
-    bw = ks_w - 0.3;
-    bh = ks_h - 0.3;
-    difference() {
-        union() {
-            // Front cover bezel (Z = 0..1.8)
-            translate([0, 0, 0.9])
-                cuboid([17.0, 22.0, 1.8], rounding = 0.8, edges = "Z");
-            // Snap body (Z = 1.8..7.8)
-            translate([0, 0, 1.8 + 3.0])
-                cuboid([bw, bh, 6.0]);
-            // 45-deg bevelled top/bottom snap catches in Z (flexes easily in PETG)
-            for (dir = [-1, 1]) {
-                scale([1, dir, 1])
-                    translate([0, bh / 2 - 0.1, 1.8 + ks_lip_t + 0.15])
-                        rotate([0, 90, 0])
-                            linear_extrude(height = 11.0, center = true)
-                                polygon([
-                                    [0, 0],
-                                    [-1.0, 0.55],
-                                    [-2.0, 0]
-                                ]);
-            }
+    bw = 14.55; // 0.50 mm narrower than 15.05 mm pocket
+    bh = 16.05; // Standard 16.05 mm flush front nose height
+    linear_extrude(height = bw)
+        difference() {
+            polygon([
+                [ 0.00,  0.00],
+                [ 3.20,  0.00],
+                [ 3.20, -1.75],
+                [ 8.10, -1.75],
+                [ 8.10,  0.15],
+                [10.20,  0.15],
+                [10.20, 17.60],
+                [13.50, 17.60],
+                [13.50, 19.30],
+                [ 8.10, 19.30],
+                [ 8.10, 21.15],
+                [ 1.20,     bh],
+                [ 0.00,     bh]
+            ]);
+            // Compliant spring-arm deflection slot so top release lever clicks & unlatches cleanly
+            polygon([
+                [ 2.80, 14.30],
+                [10.50, 14.30],
+                [10.50, 17.65],
+                [ 8.00, 17.65],
+                [ 2.80, 15.20]
+            ]);
         }
-        // Central relief pocket so top/bottom walls flex cleanly when snapping in
-        translate([0, 0, 1.8 + 3.2])
-            cuboid([bw - 3.6, bh - 4.0, 6.4]);
-    }
 }
 
 // ----------------------------------------------------------------------------

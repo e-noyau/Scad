@@ -1,11 +1,18 @@
-// Quick ~20-minute tolerance coupon before committing to the full 244.6 x 160 mm halves:
-//   1) Full-height (24 mm) 7 mm-deep 2-deg tapered sliding dovetail + M3 heat-set brass insert bolt
-//   2) Full-height (1U) upright RJ45 keystone snap pocket
+// Quick tolerance coupons before committing to the full 244.6 x 160 mm halves:
+//   - test_part = "all"      : Both the 2-deg tapered dovetail + M3 insert pair AND the 1U keystone receiver (~20 min)
+//   - test_part = "keystone" : Fast ~7-minute keystone-only coupon
+//   - test_part = "dovetail" : Dovetail + M3 brass insert pair only
 
 include <BOSL2/std.scad>
 use <elitedesk_1u_rack.scad>
 use <noyau/utils.scad>
 
+/* [Test Selection] */
+test_part = "all"; // ["all", "keystone", "dovetail"]
+// Slice keystone coupon down X = 0 in preview to inspect internal catch hooks & 50-deg latch ramp
+keystone_cross_section = false;
+
+/* [Hidden] */
 $fn = $preview ? 36 : 96;
 
 // --- Test Coupon 1: 24 mm 2-deg Tapered Dovetail Socket + M3 Brass Insert Boss ---
@@ -48,15 +55,27 @@ module keystone_test_coupon() {
     }
 }
 
-// Arrange all three coupons flat on Z = 0 ready to slice
-translate([-42, 0, 0])
-    translate([4.0, -58.0, 0])
-        orange() joint_test_left();
+// Arrange selected coupon(s) flat on Z = 0 ready to slice
+if (test_part == "all" || test_part == "dovetail") {
+    translate([-42, 0, 0])
+        translate([4.0, -58.0, 0])
+            orange() joint_test_left();
 
-translate([-2, 0, 0])
-    translate([-9.75, -58.0, 0])
-        steel() joint_test_right();
+    translate([-2, 0, 0])
+        translate([-9.75, -58.0, 0])
+            steel() joint_test_right();
+}
 
-translate([42, -5.25, 0])
-    translate([31.0, 0, 0])
-        yellow() keystone_test_coupon();
+if (test_part == "all" || test_part == "keystone") {
+    ks_x_shift = (test_part == "keystone") ? 0 : 42;
+    translate([ks_x_shift, -4.85, 0])
+        yellow()
+            difference() {
+                translate([31.0, 0, 0])
+                    keystone_test_coupon();
+                if (keystone_cross_section) {
+                    translate([15.0, 5.0, 22.0])
+                        cuboid([30.0, 30.0, 60.0]);
+                }
+            }
+}
