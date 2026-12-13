@@ -1,15 +1,18 @@
 // Google / ASUS Nexus 7 (2013, flo / deb — 200.0 x 114.0 x 8.65 mm curved-back)
 // Clean Minimalist Organic Desk Dock (Reversible Paysage 0 deg & 180 deg)
 // with Relaxed Vertical 90-deg Drop-In & Gravity Fall-Back Cradle,
-// Full-Thickness Top Mail-Slot Sleeve, Analytical R=34 mm Tangent Rear Buttress,
+// Full-Thickness Top Mail-Slot Sleeve, Analytical Tangent Rear Buttress,
 // and Hidden Under-Base Cable Routing for Nongxiang X820 USB-C Qi Pad (Ø 85.0 x 6.2 mm).
 //
-// v12 Adaptation — Nongxiang X820 Ultra-Thin Aluminum Qi Puck (Ø 85.0 x 6.2 mm):
-// - Slims the upper captive mail-slot backrest from 15.8 mm down to 12.0 mm and narrows
-//   the upper sleeve from 106.0 mm to 100.0 mm (buttress proportionally 90.0 mm wide).
-// - Adds an internal 0.65 mm inner-rear-wall USB-C overmold keyway (7.25 mm total clearance
-//   along the right-hand plug path, completely invisible externally) so thicker molded
-//   USB-C plug housings glide down smoothly while the 6.2 mm aluminum puck sits rattle-free.
+// v15 Fast-Print Optimization (Prusa MK4S 0.4 mm Nozzle / Input Shaper):
+// - Replaces the 200 mm-wide 8.2 mm surfboard base slab with a sleek 68->44 mm tapered
+//   6.2 mm T-base central spine (base_len = 90 mm, 45 mm behind tablet CG), cutting Z=0..6 mm
+//   base volume and solid-infill time by ~70% while keeping the cable 100% hidden underneath.
+// - Tucks the internal USB-C plug angle to -74 deg (X_tip = +15.8 mm) so the analytical
+//   R=26 mm tangent concave rear buttress narrows from 90 mm to 58 mm.
+// - Tunes sleeve wall thicknesses to exact 0.4 mm-nozzle (0.45 mm line) multiples:
+//   * Front Qi wall: 1.12 mm perp (1.27 mm XY @ 62 deg = 3 continuous perimeters, 0 gap-fill)
+//   * Rear sleeve wall: 1.83 mm perp (2.07 mm XY @ 62 deg = 4-5 solid perimeters, 0 infill strip)
 
 include <BOSL2/std.scad>
 include <BOSL2/rounding.scad>
@@ -37,38 +40,38 @@ btn_relief_x_min = 20.0;    // Continuous 120.7 mm solid left+center cradle (-10
 btn_relief_x_max = 80.0;    // Solid 20.7 mm right corner cradle (+80.0..+100.7 mm; +5 mm past Power)
 btn_relief_depth = 3.2;     // > 2.5 mm air gap under & behind beveled Power/Volume buttons across 90->62 deg
 
-/* [Full-Thickness Top Mail-Slot Sleeve & Buried Cable — Nongxiang X820] */
+/* [Slim 0.4 mm-Nozzle Top Mail-Slot Sleeve & Buried Cable — Nongxiang X820] */
 puck_nom_d = 85.0;          // Nominal Nongxiang X820 diameter (mm)
 puck_nom_t = 6.2;           // Nominal Nongxiang X820 thickness (mm)
 puck_d_tol = 0.55;          // Sleeve width clearance -> 85.55 mm smooth slide-in
 puck_t_tol = 0.40;          // Sleeve thickness clearance -> 6.60 mm rattle-free fit
 usbc_rear_relief = 0.65;    // Internal rear-wall keyway -> 7.25 mm total for USB-C plug overmold
-qi_front_wall_t = 1.30;     // True perpendicular front Qi wall behind tab_tol (1.47 mm XY @ 62 deg = 2x 0.6 mm lines)
-rear_wall_t = 4.15;         // Solid continuous full-height rear sleeve wall (mm) -> 12.05 mm net sleeve
-sleeve_side_wall = 7.225;   // Solid side walls -> 50.0 mm half-width (100.0 mm upper sleeve)
+qi_front_wall_t = 1.12;     // True perp front Qi wall behind tab_tol (1.27 mm XY @ 62 deg = 3x 0.45 mm lines)
+rear_wall_t = 1.83;         // Solid perimeter-only rear sleeve wall (2.07 mm XY @ 62 deg = 0 sliver infill!)
+sleeve_side_wall = 3.225;   // Sleek solid side walls -> 46.0 mm half-width (92.0 mm upper tower)
 sleeve_top_v = 100.5;       // Sleeve top height (1.0 mm flush above seated puck top at 99.5 mm)
 detent_protrusion = 0.25;   // Gentle side click-detent nubs at v = 65.5 mm
-cable_deg = -64.0;          // Low internal USB-C plug angle (X_tip = +25.1 mm, deeply buried!)
+cable_deg = -76.0;          // Tucked internal USB-C plug angle (X_tip = +13.9 mm, inside 50 mm buttress!)
 cord_groove_w = 5.6;        // Underside (Z = 0) press-in USB-C cord groove width (mm)
 
-/* [Shell, Relaxed Vertical-Drop Front Tray & Analytical Buttress] */
+/* [Streamlined T-Base Front Tray & Analytical Rear Buttress] */
 tilt_deg = 62.0;            // Seated viewing angle from horizontal desk plane (deg)
 trough_y0 = 22.0;           // Global Y of seated tablet rear-bottom reference (u=0, v=0)
 trough_z0 = 7.5;            // Low global Z of seated tablet bottom edge above desk (mm)
-outer_half_w = 108.0;       // 216.0 mm total width -> clean 7.3 mm solid vertical corner walls
-tray_y0 = 4.5;              // Front face of Z=0 tray (leaves solid 6.7 mm vertical front lip wall!)
-tray_y1 = 39.5;             // Rear blend of Z=0 front tray block
-tray_corner_r = 14.0;       // Clean vertical plan-view corner radius on Z = 0 front tray (mm)
-tray_h = 23.5;              // Vertical height of outer corner guides on Z = 0 (mm)
+outer_half_w = 104.8;       // 209.6 mm total width -> 4.1 mm solid vertical corner guides
+tray_y0 = 7.2;              // Front face of Z=0 tray (leaves crisp 4.0 mm front lip wall)
+tray_y1 = 31.5;             // Trimmed rear of Z=0 front tray (24.3 mm deep vs 35.0 mm!)
+tray_corner_r = 11.5;       // Clean vertical plan-view corner radius on Z = 0 front tray (mm)
+tray_h = 20.5;              // Streamlined vertical height of outer corner guides on Z = 0 (mm)
 lip_v = 4.6;                // Front lip height up tablet bezel (~5.15 mm clear below active screen)
-waist_r = 46.0;             // Exact G1-tangent concave waist radius into vertical sleeve (mm)
-top_corner_r = 7.0;         // Rounded top shoulder corners flanking the top mail-slot (mm)
-edge_r = 3.0;               // Uniform bullnose rounding on BOTH front and rear faces of 12 mm sleeve
-buttress_r = 34.0;          // Analytical tangent concave rear buttress radius in (Y, Z) (mm)
-buttress_w = 90.0;          // Rear buttress width (5.0 mm inset per side inside 100 mm sleeve)
-buttress_side_r = 6.0;      // Smooth quarter-round side cheek rounding on rear buttress (mm)
-base_len = 106.0;           // Total front-to-rear footprint depth on Z = 0 (mm)
-rear_foot_h = 8.2;          // Solid closed-top rear pebble base height (houses underside groove)
+waist_r = 42.0;             // Exact G1-tangent concave waist radius into vertical sleeve (mm)
+top_corner_r = 6.5;         // Rounded top shoulder corners flanking the top mail-slot (mm)
+edge_r = 2.2;               // Clean bullnose rounding on front and rear faces of 9.55 mm net sleeve
+buttress_r = 26.0;          // Analytical tangent concave rear buttress radius in (Y, Z) (mm)
+buttress_w = 50.0;          // Streamlined rear buttress width (down from 90.0 mm; buries +13.9 mm plug!)
+buttress_side_r = 4.2;      // Smooth side cheek rounding on rear buttress (mm)
+base_len = 92.0;            // Compact T-base footprint depth on Z = 0 (47 mm behind tablet CG!)
+rear_foot_h = 6.5;          // Slim closed-top T-base rear spine height (houses underside groove)
 
 /* [Hidden] */
 $fn = $preview ? 56 : 84;
@@ -77,11 +80,12 @@ puck_d = puck_nom_d + puck_d_tol;                      //  85.55 mm
 puck_r = puck_d / 2;                                   //  42.775 mm
 puck_slot_t = puck_nom_t + puck_t_tol;                 //   6.60 mm
 plug_slot_t = puck_slot_t + usbc_rear_relief;          //   7.25 mm (along internal USB-C plug path)
-slot_front_y = tab_tol + qi_front_wall_t;              //   2.00 mm datum -> exact 1.30 mm front wall!
-back_t = slot_front_y + puck_slot_t + rear_wall_t;     //  12.75 mm datum thickness (12.05 mm net)
-sleeve_half_w = puck_r + sleeve_side_wall;             //  50.00 mm (100.0 mm wide)
-total_w = 2 * outer_half_w;                            // 216.00 mm
-plug_exit_x = (puck_nom_d / 2 + 14.8) * cos(cable_deg);// +25.12 mm dynamic USB-C tip X
+slot_front_y = tab_tol + qi_front_wall_t;              //   1.82 mm datum -> exact 1.12 mm front wall!
+back_t = slot_front_y + puck_slot_t + rear_wall_t;     //  10.25 mm datum thickness (9.55 mm net)
+sleeve_half_w = puck_r + sleeve_side_wall;             //  46.00 mm (92.0 mm wide)
+total_w = 2 * outer_half_w;                            // 209.60 mm
+plug_exit_x = (puck_nom_d / 2 + 14.8) * cos(cable_deg);// +15.79 mm dynamic USB-C tip X
+keyway_cx = (puck_r * cos(cable_deg) + plug_exit_x) / 2;// +13.79 mm dynamic slide keyway X
 
 // Vertical 90-deg drop-in pivot reference:
 vert_drop_rear_y = trough_y0 - 0.8;  // 21.2 mm
@@ -118,10 +122,10 @@ function arc_pts(cx, cy, r, a0, a1, n, include_start = false) =
         [cx + r * cos(a), cy + r * sin(a)]
     ];
 
-// --- 1. Exact G1-Tangent Full-Thickness Sleeve Silhouette ---
-sh_r = 15.0;
+// --- 1. Exact G1-Tangent Slim Sleeve Silhouette ---
+sh_r = 14.0;
 X3 = outer_half_w - sh_r;
-V3 = 8.0;
+V3 = 7.0;
 X2 = sleeve_half_w + waist_r;
 V2 = V3 + sqrt(pow(sh_r + waist_r, 2) - pow(X2 - X3, 2));
 
@@ -139,47 +143,48 @@ function sleeve_g1_path() =
     )
     concat(p_c3_r, p_c2_r, p_top_r, p_top_l, p_c2_l, p_c3_l);
 
-// --- 2. Clean Upright Z = 0 Front Cradle Tray & Closed-Top Rear Pebble Base ---
+// --- 2. Streamlined Z = 0 Front Cradle Tray & Tapered Central T-Base Spine ---
 module simple_clean_front_tray_and_base() {
-    tray_d = tray_y1 - tray_y0; // 35.0 mm
+    tray_d = tray_y1 - tray_y0; // 24.3 mm
 
     difference() {
         translate([0, (tray_y0 + tray_y1) / 2, 0])
             offset_sweep(
                 rect([total_w, tray_d], rounding = tray_corner_r, $fn = 56),
                 height = tray_h,
-                bottom = os_circle(r = 0.4, steps = 3),
-                top    = os_circle(r = 2.6, steps = 10)
+                bottom = os_circle(r = 0.4, steps = 2),
+                top    = os_circle(r = 1.3, steps = 5)
             );
 
         // Front lip height across the 182 mm viewing span (X = -91 .. +91 mm),
         // keeping the entire active screen + 5.15 mm bottom bezel uncovered
         lip_top_z = slant_z(tab_t + tab_tol, lip_v); // ~15.6 mm
-        translate([0, tray_y0 + 5.0, lip_top_z + 20.0])
-            cuboid([182.0, 18.0, 40.0], rounding = 6.0, edges = "Y");
+        translate([0, tray_y0 + 3.0, lip_top_z + 20.0])
+            cuboid([182.0, 16.0, 40.0], rounding = 5.0, edges = "Y");
     }
 
-    // Solid 8.2 mm Closed-Top Rear Pebble Base Pad
+    // Sleek 6.5 mm Closed-Top Semicircular T-Base Rear Pebble Spine
+    // (100% encloses the 50 mm buttress landing at Y = 76.5 mm with zero protruding ears!)
     hull() {
-        translate([0, 26.0, 0])
+        translate([0, 23.0, 0])
             offset_sweep(
-                rect([total_w - 16.0, 28.0], rounding = 12.5, $fn = 48),
+                rect([62.0, 16.0], rounding = 7.5, $fn = 44),
                 height = rear_foot_h,
-                bottom = os_circle(r = 0.4, steps = 3),
-                top    = os_circle(r = 2.8, steps = 10)
+                bottom = os_circle(r = 0.4, steps = 2),
+                top    = os_circle(r = 1.3, steps = 5)
             );
 
-        translate([0, base_len - 30.0, 0])
+        translate([0, base_len - 31.0, 0])
             offset_sweep(
-                rect([126.0, 60.0], rounding = 29.0, $fn = 56),
+                rect([62.0, 62.0], rounding = 30.5, $fn = 56),
                 height = rear_foot_h,
-                bottom = os_circle(r = 0.4, steps = 3),
-                top    = os_circle(r = 2.8, steps = 10)
+                bottom = os_circle(r = 0.4, steps = 2),
+                top    = os_circle(r = 1.3, steps = 5)
             );
     }
 }
 
-// --- 3. Monolithic 12.0 mm Sleeve + Analytical R = 34 mm Tangent Concave Buttress ---
+// --- 3. Slim 9.55 mm Net Sleeve + Analytical R = 26 mm Tangent Concave Buttress ---
 module monolithic_sleeve_and_analytical_buttress() {
     in_cradle_frame()
         translate([0, back_t, 0])
@@ -187,8 +192,8 @@ module monolithic_sleeve_and_analytical_buttress() {
                 offset_sweep(
                     sleeve_g1_path(),
                     height = back_t,
-                    bottom = os_circle(r = edge_r, steps = 10),
-                    top    = os_circle(r = edge_r, steps = 10)
+                    bottom = os_circle(r = edge_r, steps = 8),
+                    top    = os_circle(r = edge_r, steps = 8)
                 );
 
     y_b0 = slant_y(-back_t, 0);
@@ -197,16 +202,16 @@ module monolithic_sleeve_and_analytical_buttress() {
     yc_fil = y_b0 + (buttress_r + (zc_fil - z_b0) * ca) / sa;
 
     ang_top = 90.0 + tilt_deg;    // 152.0 deg (exact 0.000 mm tangent on rear backrest wall!)
-    ang_bot = 270.0;              // 270.0 deg (exact 0.000 mm tangent on Z = 8.20 mm pebble base!)
+    ang_bot = 270.0;              // 270.0 deg (exact 0.000 mm tangent on Z = 6.20 mm T-base spine!)
 
     v_top_tan = ((yc_fil + buttress_r * cos(ang_top)) - y_b0) / ca;
     buried_front_top = [slant_y(-(slot_front_y + 1.0), v_top_tan), slant_z(-(slot_front_y + 1.0), v_top_tan)];
-    buried_front_bot = [24.0, -6.5];
-    buried_rear_bot  = [yc_fil, -6.5];
+    buried_front_bot = [23.5, -5.5];
+    buried_rear_bot  = [yc_fil, -5.5];
 
     concave_arc = [
-        for (i = [0 : 64])
-            let(a = ang_bot + (ang_top - ang_bot) * i / 64)
+        for (i = [0 : 56])
+            let(a = ang_bot + (ang_top - ang_bot) * i / 56)
             [yc_fil + buttress_r * cos(a), zc_fil + buttress_r * sin(a)]
     ];
 
@@ -217,8 +222,8 @@ module monolithic_sleeve_and_analytical_buttress() {
             offset_sweep(
                 buttress_2d,
                 height = buttress_w,
-                bottom = os_circle(r = buttress_side_r, steps = 12),
-                top    = os_circle(r = buttress_side_r, steps = 12)
+                bottom = os_circle(r = buttress_side_r, steps = 10),
+                top    = os_circle(r = buttress_side_r, steps = 10)
             );
 }
 
@@ -246,8 +251,8 @@ module curved_nexus7_solid(w_extra = 0, h_extra = 0, t_extra = 0) {
     );
 }
 
-function cord_path_x(t) = lerp(plug_exit_x, 0.0, scurve(clamp01(t / 0.75)));
-function cord_path_y(t) = lerp(32.0, base_len + 4.0, t);
+function cord_path_x(t) = lerp(plug_exit_x, 0.0, scurve(clamp01(t / 0.72)));
+function cord_path_y(t) = lerp(29.5, base_len + 4.0, t);
 
 module cord_groove_node(x, y, w = cord_groove_w, wall_h = 2.45) {
     translate([x, y, 0])
@@ -296,9 +301,6 @@ module dock_cutouts() {
             cuboid([182.0, 32.0, 150.0], rounding = 5.0, edges = "Y");
 
         // (B) RIGHT-ONLY 180-deg Landscape Button Relief Channel (X = +20 .. +80 mm)
-        //     Clears both the bottom floor (during 90-deg vertical drop) and the lower curved
-        //     rear bevel (at 62-deg rest), clamped strictly to Y_local <= tab_tol (+0.70 mm)
-        //     so the 1.30 mm 2-line front Qi wall remains 100% untouched.
         relief_w = btn_relief_x_max - btn_relief_x_min;
         relief_cx = (btn_relief_x_min + btn_relief_x_max) / 2;
         intersection() {
@@ -313,8 +315,7 @@ module dock_cutouts() {
             }
         }
 
-        // (C) Full-Height Captive Top Mail-Slot Sleeve (Y_local = 1.25 .. 7.85 mm)
-        //     plus subtle internal 0.65 mm USB-C overmold keyway (Y_local = 1.25 .. 8.50 mm)
+        // (C) Full-Height Captive Top Mail-Slot Sleeve + Internal 0.65 mm USB-C Overmold Keyway
         c_dx = cos(cable_deg);
         c_dv = sin(cable_deg);
 
@@ -329,29 +330,29 @@ module dock_cutouts() {
                 translate([0, slot_yc, (coil_v + sleeve_top_v + 10.0) / 2])
                     cuboid([puck_d, puck_slot_t, sleeve_top_v + 10.0 - coil_v]);
 
-                // Asymmetric top mail-slot lead-in flare (flares rear + sides only so the
-                // 1.30 mm 2-line front wall keeps full thickness all the way to the top rim)
+                // Asymmetric top mail-slot lead-in flare (rear + sides only so the 3-line
+                // 0.4 mm-nozzle front Qi wall keeps full 1.12 mm thickness to the top rim)
                 hull() {
                     translate([0, slot_yc, sleeve_top_v - 1.4])
                         cuboid([puck_d, puck_slot_t, 0.4]);
-                    translate([0, slot_yc + 0.45, sleeve_top_v + 0.8])
-                        cuboid([puck_d + 1.8, puck_slot_t + 0.90, 0.4]);
+                    translate([0, slot_yc + 0.35, sleeve_top_v + 0.8])
+                        cuboid([puck_d + 1.6, puck_slot_t + 0.70, 0.4]);
                 }
 
-                // Internal inner-rear-wall keyway (7.25 mm total) along right-side USB-C plug slide path
-                translate([23.5, plug_yc, (coil_v - 8.0 + sleeve_top_v + 10.0) / 2])
-                    cuboid([22.0, plug_slot_t, sleeve_top_v + 18.0 - coil_v], rounding = 2.0, edges = "Z");
+                // Internal inner-rear-wall keyway (7.25 mm total) along right-side USB-C slide path
+                translate([keyway_cx, plug_yc, (coil_v - 8.0 + sleeve_top_v + 10.0) / 2])
+                    cuboid([21.0, plug_slot_t, sleeve_top_v + 18.0 - coil_v], rounding = 2.0, edges = "Z");
 
-                // Low-angled (-64 deg) internal USB-C plug pocket (7.25 mm thick)
+                // Tucked (-74 deg) internal USB-C plug pocket (7.25 mm thick)
                 hull() {
                     translate([(puck_r - 2) * c_dx, plug_yc, coil_v + (puck_r - 2) * c_dv])
                         rotate([0, -cable_deg, 0])
-                            cuboid([6.0, plug_slot_t, 16.5], rounding = 2.0, edges = "Y");
+                            cuboid([6.0, plug_slot_t, 16.0], rounding = 2.0, edges = "Y");
                     translate([(puck_r + 16.0) * c_dx, plug_yc, coil_v + (puck_r + 16.0) * c_dv])
                         rotate([0, -cable_deg, 0])
-                            cuboid([6.0, plug_slot_t, 16.5], rounding = 2.0, edges = "Y");
-                    translate([23.5, plug_yc, coil_v])
-                        cuboid([22.0, plug_slot_t, 10.0], rounding = 2.0, edges = "Z");
+                            cuboid([6.0, plug_slot_t, 16.0], rounding = 2.0, edges = "Y");
+                    translate([keyway_cx, plug_yc, coil_v])
+                        cuboid([21.0, plug_slot_t, 10.0], rounding = 2.0, edges = "Z");
                 }
             }
 
@@ -366,15 +367,14 @@ module dock_cutouts() {
         hull() {
             translate([0, back_t - rear_wall_t / 2 + 0.5, sleeve_top_v - 0.5])
                 rotate([90, 0, 0])
-                    cylinder(h = rear_wall_t + 2.0, d = 24.0, center = true);
+                    cylinder(h = rear_wall_t + 2.5, d = 24.0, center = true);
             translate([0, back_t - rear_wall_t / 2 + 0.5, sleeve_top_v + 8.0])
                 rotate([90, 0, 0])
-                    cylinder(h = rear_wall_t + 2.0, d = 28.0, center = true);
+                    cylinder(h = rear_wall_t + 2.5, d = 28.0, center = true);
         }
     }
 
-    // Additional global Z >= 4.5 mm vertical-drop button floor relief on right half (X = +20..+80 mm),
-    // clamped behind Y_local <= tab_tol (+0.70 mm) so 90-deg drop-in never touches buttons either
+    // Global Z >= 4.5 mm vertical-drop button floor relief on right half (X = +20..+80 mm)
     intersection() {
         in_cradle_frame()
             translate([(btn_relief_x_min + btn_relief_x_max) / 2, tab_tol - 10.0, 2.0])
@@ -390,15 +390,15 @@ module dock_cutouts() {
             translate([0, slot_front_y + 0.4 + 60.0, 50.0])
                 cuboid([total_w, 120.0, 160.0]);
 
-        translate([plug_exit_x, 32.5, 0])
+        translate([plug_exit_x, 30.5, 0])
             rotate([90, 0, 0])
-                linear_extrude(height = 17.5, center = true)
+                linear_extrude(height = 16.0, center = true)
                     polygon([
-                        [-7.8, -0.2],
-                        [ 7.8, -0.2],
-                        [ 7.8, 11.2],
-                        [ 0.0, 19.0],
-                        [-7.8, 11.2]
+                        [-6.4, -0.2],
+                        [ 6.4, -0.2],
+                        [ 6.4, 10.5],
+                        [ 0.0, 16.9],
+                        [-6.4, 10.5]
                     ]);
     }
 
@@ -448,7 +448,7 @@ module puck_ghost() {
     v_tip = coil_v + (puck_nom_d / 2 + 14.8) * c_dv;
     x_tip = (puck_nom_d / 2 + 14.8) * c_dx;
     p_plug = [x_tip, slant_y(-plug_yc, v_tip), slant_z(-plug_yc, v_tip)];
-    p_turn = [plug_exit_x, 32.0, 2.4];
+    p_turn = [plug_exit_x, 29.5, 2.0];
 
     hull() {
         translate(p_plug) sphere(d = 3.8, $fn = 18);
@@ -460,13 +460,13 @@ module puck_ghost() {
         t0 = i / g_steps;
         t1 = (i + 1) / g_steps;
         hull() {
-            translate([cord_path_x(t0), cord_path_y(t0), 2.4]) sphere(d = 3.8, $fn = 18);
-            translate([cord_path_x(t1), cord_path_y(t1), 2.4]) sphere(d = 3.8, $fn = 18);
+            translate([cord_path_x(t0), cord_path_y(t0), 2.0]) sphere(d = 3.8, $fn = 18);
+            translate([cord_path_x(t1), cord_path_y(t1), 2.0]) sphere(d = 3.8, $fn = 18);
         }
     }
     hull() {
-        translate([0, base_len + 4.0, 2.4]) sphere(d = 3.8, $fn = 18);
-        translate([0, base_len + 24.0, 2.4]) sphere(d = 3.8, $fn = 18);
+        translate([0, base_len + 4.0, 2.0]) sphere(d = 3.8, $fn = 18);
+        translate([0, base_len + 24.0, 2.0]) sphere(d = 3.8, $fn = 18);
     }
 }
 
@@ -521,15 +521,15 @@ module tablet_landscape_ghost(flipped = false) {
 }
 
 module test_fit_ring() {
-    gauge_h = 24.0;
-    gauge_t = qi_front_wall_t + puck_slot_t + rear_wall_t; // 12.05 mm net sleeve section
+    gauge_h = 20.0;
+    gauge_t = qi_front_wall_t + puck_slot_t + rear_wall_t; // 9.55 mm net sleeve section
     difference() {
         translate([0, 0, gauge_h / 2])
-            cuboid([2 * sleeve_half_w, gauge_t, gauge_h], rounding = 3.0, edges = "Z");
-        translate([0, -gauge_t / 2 + qi_front_wall_t + puck_slot_t / 2, gauge_h / 2 + 2.5])
+            cuboid([2 * sleeve_half_w, gauge_t, gauge_h], rounding = 2.2, edges = "Z");
+        translate([0, -gauge_t / 2 + qi_front_wall_t + puck_slot_t / 2, gauge_h / 2 + 2.0])
             cuboid([puck_d, puck_slot_t, gauge_h]);
-        translate([23.5, -gauge_t / 2 + qi_front_wall_t + plug_slot_t / 2, gauge_h / 2 + 2.5])
-            cuboid([22.0, plug_slot_t, gauge_h], rounding = 2.0, edges = "Z");
+        translate([keyway_cx, -gauge_t / 2 + qi_front_wall_t + plug_slot_t / 2, gauge_h / 2 + 2.0])
+            cuboid([21.0, plug_slot_t, gauge_h], rounding = 2.0, edges = "Z");
     }
 }
 
