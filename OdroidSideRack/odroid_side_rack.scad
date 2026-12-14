@@ -12,6 +12,8 @@ use <noyau/utils.scad>
 /* [Render Selection] */
 // View assembly with extruded-fin ODROID ghost in GUI (F5), or export printable tray STL (F6 / CLI)
 part = "auto"; // ["auto", "tray", "assembly"]
+// Target nozzle diameter in mm (0.6 = home MK3S+ PETG; 0.4 = work MK4S HF0.4 PLA/PETG)
+nozzle = 0.6; // [0.6, 0.4]
 // Which front rack rail to mount onto ("left" = e.g. U6-U4 beside Synology, "right" = below EliteDesk)
 rail_side = "left"; // ["left", "right"]
 // Show translucent ODROID-N2+ heatsink (with 15 fins & recessed channels), case, and M3x16 bolts
@@ -24,8 +26,6 @@ screw_style = "recessed_bridge"; // ["recessed_bridge", "countersunk", "through"
 hole_pitch = 71.5;
 // Y-axis slot half-travel (+/-1.8 mm -> covers 67.9..75.1 mm pitch)
 slot_y_travel = 1.8; // [0.0:0.2:3.0]
-// Single-layer sacrificial bridge thickness inside recessed_bridge counterbores (0.30 mm MK3S layer)
-bridge_t = 0.30; // [0.20:0.05:0.40]
 
 /* [Rear Cable Strain-Relief Posts] */
 // Ethernet U-saddle post X coordinate (aligned behind rear RJ45 port)
@@ -47,14 +47,17 @@ ear_slot_w = 10.0;
 ear_slot_h = 6.5;
 ear_slot_x = 8.55;         // Outer rail edge (X = 0) to M6 slot center
 inner_rail_x = 18.1;       // Clears Extralink 450.85 mm inner rail opening by 2.4 mm/side
-face_t = 5.2;              // Front 1U ear thickness (8x 0.65 mm perimeters, flush at Y = 0.0)
-
-// --- Compact side tray envelope (130.0 x 136.0 x 43.66 mm) ---
-gusset_w = 3.9;            // Tapered side gusset wall (6x 0.65 mm solid perimeters, zero infill)
-ear_w = inner_rail_x + gusset_w + 0.2; // 22.2 mm front ear (0.2 mm gusset inset -> 0 coplanar seams)
-tray_w = 130.0;            // Overall X span across rear cable-post crossbar
-tray_d = 136.0;            // Overall Y depth (includes rear plug clearance + U-saddle posts)
-floor_t = 4.5;             // Lightweighted deck & crossbar height (15x 0.30 mm layers)
+// --- Nozzle-matched wall & layer multiples (0.65 mm / 0.30 mm vs 0.45 mm / 0.20 mm) ---
+is_04 = (nozzle <= 0.45);
+bridge_t = is_04 ? 0.20 : 0.30; // 1-layer sacrificial bridge inside M3 counterbores
+face_t = is_04 ? 4.5 : 5.2;     // Front 1U ear thickness (10x 0.45 mm vs 8x 0.65 mm, flush at Y = 0.0)
+gusset_w = is_04 ? 3.6 : 3.9;   // Tapered side gusset wall (8x 0.45 mm vs 6x 0.65 mm solid perimeters)
+ear_w = inner_rail_x + gusset_w + 0.2; // 21.9 or 22.2 mm front ear (0.2 mm gusset inset -> 0 coplanar seams)
+tray_w = 130.0;                 // Overall X span across rear cable-post crossbar
+tray_d = 136.0;                 // Overall Y depth (includes rear plug clearance + U-saddle posts)
+floor_t = is_04 ? 4.4 : 4.5;    // Lightweighted deck & crossbar height (22x 0.20 mm vs 15x 0.30 mm layers)
+post_body_d = is_04 ? 9.0 : 9.1;// Rear cable post Y thickness (20x 0.45 mm vs 14x 0.65 mm)
+spine_w = is_04 ? 9.9 : 10.4;   // Side spine X width (22x 0.45 mm vs 16x 0.65 mm)
 
 // --- ODROID-N2+ flush alignment & 2-post recessed channel geometry ---
 case_x0 = 28.0;            // Outer left edge of polycarbonate shell & outer heatsink skirt
@@ -156,9 +159,9 @@ module cable_post_positive(x_c, y_c, saddle_d = 8.0) {
     // Flared base foot (Z = 4.0..7.5, Y = 123.0..134.0)
     translate([x_c, y_c, base_z + 3.5 / 2])
         cuboid([14.5, 11.0, 3.5], rounding = 1.4, edges = TOP);
-    // Upright saddle pillar body (12.5 x 9.1 mm -> 14x 0.65 mm line widths)
+    // Upright saddle pillar body (12.5 x 9.0 or 9.1 mm)
     translate([x_c, y_c, (base_z + top_z) / 2])
-        cuboid([12.5, 9.1, top_z - base_z], rounding = 1.1, edges = "Z");
+        cuboid([12.5, post_body_d, top_z - base_z], rounding = 1.1, edges = "Z");
 }
 
 module cable_post_negative(x_c, y_c, saddle_d = 8.0) {
@@ -182,35 +185,34 @@ module cable_post_negative(x_c, y_c, saddle_d = 8.0) {
 // ----------------------------------------------------------------------------
 
 module odroid_side_tray_left() {
-    spine_x0 = inner_rail_x;           // 18.1 mm
-    spine_w = 10.4;                    // 16x 0.65 mm -> X = 18.1..28.5 mm
-    tab_x0 = 28.0;                     // Overlaps 0.5 mm into side spine
-    tab_w = 48.0 - tab_x0;             // 20.0 mm -> X = 28.0..48.0 mm
-    crossbar_x0 = 28.0;                // X = 28.0..125.0 mm
-    crossbar_w = tray_w - crossbar_x0; // 97.0 mm
-    crossbar_d = 13.0;                 // Y = 123.0..136.0 mm
+    spine_x0 = inner_rail_x;               // 18.1 mm
+    tab_x0 = inner_rail_x + spine_w - 0.5; // Overlaps 0.5 mm into side spine (27.5 or 28.0 mm)
+    tab_w = 48.0 - tab_x0;                 // X = tab_x0..48.0 mm
+    crossbar_x0 = tab_x0;                  // X = tab_x0..130.0 mm
+    crossbar_w = tray_w - crossbar_x0;
+    crossbar_d = 13.0;                     // Y = 123.0..136.0 mm
+    gusset_y0 = face_t - 1.0;              // Embeds 1.0 mm inside front ear
 
     difference() {
         union() {
-            // 1. 1U front mounting ear (X = 0..22.2, Y = 0..5.2, Z = 0..43.66)
+            // 1. 1U front mounting ear (X = 0..ear_w, Y = 0..face_t, Z = 0..43.66)
             translate([ear_w / 2, face_t / 2, rack_h / 2])
                 cuboid([ear_w, face_t, rack_h], rounding = 1.0, edges = [LEFT+FRONT, LEFT+BACK]);
 
-            // 2. Tapered 3.9 mm left cantilever gusset (X = 18.1..22.0, Y = 4.2..136.0, Z = 4.0..43.2->18->9)
-            // Inset 0.2 mm from ear X = 22.2 and 0.46 mm below Z = 43.66 for zero coplanar seams
+            // 2. Tapered left cantilever gusset (0.2 mm X inset from ear_w & 0.46 mm below Z = 43.66)
             translate([inner_rail_x + gusset_w / 2, 0, 0])
                 rotate([90, 0, 90])
                     linear_extrude(height = gusset_w, center = true)
                         polygon([
-                            [4.2,    floor_t - 0.5],
-                            [4.2,    rack_h - 0.46],
-                            [9.5,    rack_h - 0.46],
-                            [45.0,   18.0],
-                            [tray_d, 9.0],
-                            [tray_d, floor_t - 0.5]
+                            [gusset_y0, floor_t - 0.5],
+                            [gusset_y0, rack_h - 0.46],
+                            [9.5,       rack_h - 0.46],
+                            [45.0,      18.0],
+                            [tray_d,    9.0],
+                            [tray_d,    floor_t - 0.5]
                         ]);
 
-            // 3. Front-left X-Z knee fillet (X = 21.8..27.0, Y = 0..5.2, Z = 4.0..16.5; clears ODROID X >= 28)
+            // 3. Front-left X-Z knee fillet (clears ODROID X >= 28)
             translate([0, face_t / 2, 0])
                 rotate([90, 0, 0])
                     linear_extrude(height = face_t, center = true)
@@ -220,11 +222,11 @@ module odroid_side_tray_left() {
                             [27.0,        floor_t - 0.5]
                         ]);
 
-            // 4. Slim side spine rail (X = 18.1..28.5, Y = 0..136.0, Z = 0..4.5; flush front Y = 0)
+            // 4. Slim side spine rail (flush front Y = 0)
             translate([spine_x0 + spine_w / 2, tray_d / 2, floor_t / 2])
                 cuboid([spine_w, tray_d, floor_t]);
 
-            // 5. Front & rear M3 mounting tabs (X = 28.0..48.0, Z = 0..4.5; middle Y = 26..79 open air)
+            // 5. Front & rear M3 mounting tabs (X = tab_x0..48.0; middle Y = 26..79 open air)
             // Front tab: Y = 0.0..26.0 (flush front Y = 0.0)
             translate([tab_x0 + tab_w / 2, 26.0 / 2, floor_t / 2])
                 cuboid([tab_w, 26.0, floor_t], rounding = 2.0, edges = [RIGHT+FRONT, RIGHT+BACK]);
@@ -232,28 +234,28 @@ module odroid_side_tray_left() {
             translate([tab_x0 + tab_w / 2, (79.0 + 97.5) / 2, floor_t / 2])
                 cuboid([tab_w, 97.5 - 79.0, floor_t], rounding = 2.0, edges = [RIGHT+FRONT, RIGHT+BACK]);
 
-            // 6. Smooth X-Y transition fillets linking tabs to the side spine (Z = 0..4.5)
+            // 6. Smooth X-Y transition fillets linking tabs to the side spine (Z = 0..floor_t)
             linear_extrude(height = floor_t) {
-                polygon([[28.0, 25.5], [28.0, 31.0],  [33.5, 25.5]]);
-                polygon([[28.0, 79.5], [28.0, 74.0],  [33.5, 79.5]]);
-                polygon([[28.0, 97.0], [28.0, 102.5], [33.5, 97.0]]);
+                polygon([[tab_x0, 25.5],  [tab_x0, 31.0],  [tab_x0 + 5.5, 25.5]]);
+                polygon([[tab_x0, 79.5],  [tab_x0, 74.0],  [tab_x0 + 5.5, 79.5]]);
+                polygon([[tab_x0, 97.0],  [tab_x0, 102.5], [tab_x0 + 5.5, 97.0]]);
                 // L-junction corner gusset into rear crossbar
-                polygon([[28.0, 113.0], [28.0, 123.5], [38.5, 123.5]]);
+                polygon([[tab_x0, 113.0], [tab_x0, 123.5], [tab_x0 + 10.5, 123.5]]);
             }
 
-            // 7. Two compact asymmetric channel posts (X = 35.0..45.5, Y = 16.75 & 88.25, Z = 4.0..15.5)
+            // 7. Two compact asymmetric channel posts (X = 35.0..45.5, Y = 16.75 & 88.25, Z = floor_t-0.5..15.5)
             for (sy = [-1, 1]) {
                 translate([post_x0 + post_w / 2, m3_cy + sy * hole_pitch / 2, (floor_t - 0.5 + channel_z) / 2])
                     cuboid([post_w, post_l, channel_z - floor_t + 0.5], chamfer = 0.8, edges = TOP);
             }
 
-            // 8. Slim rear cable-post crossbar (X = 28.0..130.0, Y = 123.0..136.0, Z = 0..4.5)
+            // 8. Slim rear cable-post crossbar (X = tab_x0..130.0, Y = 123.0..136.0)
             translate([crossbar_x0 + crossbar_w / 2, tray_d - crossbar_d / 2, floor_t / 2])
                 cuboid([crossbar_w, crossbar_d, floor_t], rounding = 3.0, edges = [RIGHT+FRONT, RIGHT+BACK]);
 
-            // 9. Rear 3.9 mm stiffening spine (X = 21.8..tray_w - 3.0, Y = 132.1..136.0, Z = 4.0..9.0)
-            translate([(21.8 + tray_w - 3.0) / 2, tray_d - gusset_w / 2, (floor_t - 0.5 + 9.0) / 2])
-                cuboid([tray_w - 3.0 - 21.8, gusset_w, 9.0 - (floor_t - 0.5)], rounding = 0.6, edges = TOP);
+            // 9. Rear stiffening spine (Y = 136 - gusset_w .. 136.0, Z = floor_t-0.8 .. 8.8; avoids coplanar seams with gusset)
+            translate([(ear_w - 0.4 + tray_w - 3.0) / 2, tray_d - gusset_w / 2, (floor_t - 0.8 + 8.8) / 2])
+                cuboid([tray_w - 3.0 - (ear_w - 0.4), gusset_w, 8.8 - (floor_t - 0.8)], rounding = 0.6, edges = TOP);
 
             // 10. Two streamlined rear U-saddle cable posts (Ethernet + 12V DC Power)
             cable_post_positive(post_eth_x, post_y, 8.0);
