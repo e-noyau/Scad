@@ -7,7 +7,7 @@
 //   - Uniform 1.95 mm (3-perimeter) J-hinge spring arm (~10 mm flex path, ~4% PETG snap strain)
 //   - Crisp 90-degree 2.90 mm wide x 3.00 mm deep top catch pocket (Y = 7.90..10.80 mm,
 //     21.60 mm front tooth / 21.10 mm rear stop above 18.60 mm floor) tuned for 0.6 mm nozzle
-//   - Matching 2.90 mm wide bottom capture groove (ramped -1.85 mm hook + full-width rear stop)
+//   - Snug 2.00 mm wide bottom capture groove (ramped -1.85 mm hook + full-width rear stop)
 //   - Slot-inset top tooth & bottom hook (45-deg bed chamfers) clearing U12 steel side borders
 //   - 45-deg asymmetrical rear release lever (short at Z = 0, full 21.40 mm paddle on open right bay)
 //   - 5.85 mm 4-node multi-branch triangulated Warren truss (3 rounded cells, 2.60 mm 4-perimeter struts)
@@ -39,6 +39,8 @@ wall_t = 2.60;           // 4x 0.65 mm perimeters (truss & cored nose walls)
 hinge_t = 1.95;          // 3x 0.65 mm solid perimeters throughout the entire J-hinge & lever neck
 catch_front_y = 7.90;    // Crisp 90-deg front locking cliff (0.45 mm ahead of 8.35 mm steel bar)
 rear_stop_y = 10.80;     // Crisp 90-deg rear stop wall (2.90 mm wide flat-bottom pocket)
+bot_catch_front_y = 8.10;// Bottom ramped hook cliff (+0.20 mm closer to U12's 8.35 mm bar)
+bot_rear_stop_y = 10.10; // Bottom rear stop (2.00 mm wide groove, removes ~1 mm rock)
 latch_peak_h = 21.60;    // +3.00 mm deep front catch wall above 18.60 mm groove floor
 latch_neck_top = 18.60;  // Deep pocket floor (1.13 mm below U12's 19.73 mm steel bar)
 latch_rear_stop_h = 21.10;// +2.50 mm tall crisp 90-deg rear stop post
@@ -81,12 +83,12 @@ module keystone_cored_base_2d() {
     difference() {
         polygon([
             [ 0.00,  0.00],
-            [rear_stop_y, 0.00],
-            // Bottom rear positive stop (2.90 mm wide groove 7.90..10.80 capturing bottom steel bar)
-            [rear_stop_y, -1.85],
-            [rear_stop_y + 1.80, -1.85],
-            [rear_stop_y + 2.30,  0.15],
-            [rear_stop_y + 2.30,  wall_t],
+            [bot_rear_stop_y, 0.00],
+            // Bottom rear positive stop (2.00 mm wide groove 8.10..10.10 capturing bottom steel bar)
+            [bot_rear_stop_y, -1.85],
+            [bot_rear_stop_y + 1.80, -1.85],
+            [bot_rear_stop_y + 2.30,  0.15],
+            [bot_rear_stop_y + 2.30,  wall_t],
             [10.20,  wall_t],
             [10.20, latch_slot_floor],
             [10.20, latch_neck_top],
@@ -140,19 +142,19 @@ module keystone_inset_teeth() {
                 ]);
     }
 
-    // Ramped bottom catch hook (-1.85 mm) with crisp cliff at catch_front_y = 7.90 mm
+    // Ramped bottom catch hook (-1.85 mm) with crisp cliff at bot_catch_front_y = 8.10 mm
     chin_d = 1.85;
     translate([0, 0, slot_inset])
     hull() {
         linear_extrude(height = 0.02)
-            translate([5.00, 0.00]) square([catch_front_y - 5.00, 0.05]);
+            translate([5.00, 0.00]) square([bot_catch_front_y - 5.00, 0.05]);
         translate([0, 0, chin_d])
             linear_extrude(height = active_w - chin_d)
                 polygon([
-                    [5.00,           0.10],
-                    [catch_front_y,  0.10],
-                    [catch_front_y, -chin_d],
-                    [6.65,          -chin_d]
+                    [5.00,               0.10],
+                    [bot_catch_front_y,  0.10],
+                    [bot_catch_front_y, -chin_d],
+                    [6.85,              -chin_d]
                 ]);
     }
 }
@@ -218,7 +220,7 @@ module truss_envelope_2d() {
         [13.20, jaw_bot + 0.05]
     ], splinesteps = 36);
     outer_pts = bezier_curve([
-        [12.50, 0.15],
+        [11.80, 0.15],
         [22.40, 0.15],
         [29.00, 6.50],
         [29.40, 18.50],
