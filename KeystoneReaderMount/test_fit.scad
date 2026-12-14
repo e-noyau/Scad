@@ -5,12 +5,13 @@
 // Features verified for fast, zero-bridge, zero-support printing flat on Z = 0:
 //   - 0.0 mm flush front nose (14.55 x 16.05 mm) with closed 4-wall cored box (2.60 mm walls)
 //   - Uniform 1.95 mm (3-perimeter) J-hinge spring arm (~10 mm flex path, ~4% PETG snap strain)
-//   - Proven 21.15 mm top catch peak & ramped bottom hook + Y = 10.10 mm positive rear stops
-//     forming 2.00 mm double-sided capture grooves around U12's 1.6 mm steel catch bars
+//   - Crisp 90-degree 2.90 mm wide x 3.00 mm deep top catch pocket (Y = 7.90..10.80 mm,
+//     21.60 mm front tooth / 21.10 mm rear stop above 18.60 mm floor) tuned for 0.6 mm nozzle
+//   - Matching 2.90 mm wide bottom capture groove (ramped -1.85 mm hook + full-width rear stop)
 //   - Slot-inset top tooth & bottom hook (45-deg bed chamfers) clearing U12 steel side borders
-//   - 45-deg asymmetrical rear release lever (short at Z = 0, full 20.60 mm paddle on open right bay)
+//   - 45-deg asymmetrical rear release lever (short at Z = 0, full 21.40 mm paddle on open right bay)
 //   - 5.85 mm 4-node multi-branch triangulated Warren truss (3 rounded cells, 2.60 mm 4-perimeter struts)
-//   - 3.25 mm flush mini top platform (28.0 mm) + 3.25 mm rear-flange hook capturing U12's 11 mm shelf
+//   - 3.25 mm flush mini top platform (29.0 mm) + 3.25 mm rear-flange hook capturing U12's 11 mm shelf
 
 include <BOSL2/std.scad>
 include <BOSL2/beziers.scad>
@@ -36,24 +37,26 @@ bw = 14.55;              // Proven keystone_blank() width (elitedesk_1u_rack.sca
 bh = 16.05;              // Flush front nose height
 wall_t = 2.60;           // 4x 0.65 mm perimeters (truss & cored nose walls)
 hinge_t = 1.95;          // 3x 0.65 mm solid perimeters throughout the entire J-hinge & lever neck
-latch_peak_h = 21.15;    // Proven keystone_blank() & measured factory blank (~21.1 mm) catch peak
-latch_neck_top = 19.30;  // Clears U12's y = 19.725 mm upper catch bar by 0.425 mm
-latch_neck_bot = latch_neck_top - hinge_t; // 17.35 mm (exact 1.95 mm = 3 perimeters)
-latch_slot_floor = 14.35;// 3.00 mm internal travel (>2x the 1.43 mm needed to snap/release)
-j_slot_bot = 12.20;      // Front J-relief depth (~10 mm total flex path at 1.95 mm thickness)
-slot_inset = 1.75;       // Clears steel side borders of U12 stamped slots
-rear_stop_y = 10.10;     // Positive rear stop against back edge of U12's 9.95 mm catch bars
+catch_front_y = 7.90;    // Crisp 90-deg front locking cliff (0.45 mm ahead of 8.35 mm steel bar)
+rear_stop_y = 10.80;     // Crisp 90-deg rear stop wall (2.90 mm wide flat-bottom pocket)
+latch_peak_h = 21.60;    // +3.00 mm deep front catch wall above 18.60 mm groove floor
+latch_neck_top = 18.60;  // Deep pocket floor (1.13 mm below U12's 19.73 mm steel bar)
+latch_rear_stop_h = 21.10;// +2.50 mm tall crisp 90-deg rear stop post
+latch_neck_bot = latch_neck_top - hinge_t; // 16.65 mm (exact 1.95 mm = 3 perimeters)
+latch_slot_floor = 13.65;// 3.00 mm internal travel (>1.88 mm needed to snap/release)
+j_slot_bot = 11.60;      // Front J-relief depth (keeps 2.60 mm diaphragm above cored nose window)
+slot_inset = 1.50;       // Clears steel side borders of U12 stamped slots
 
 /* [Platform, Flange Hook & Multi-Branch Truss (mm)] */
-plat_d = 28.0;           // Compact mini flush platform matching tightened truss arc
+plat_d = 29.0;           // Compact mini flush platform matching tightened truss arc
 plat_t = 3.25;           // 5x 0.65 mm perimeters
 jaw_gap = 1.80;          // Slip fit over U12's ~1.6 mm top steel flange
 jaw_t = 3.25;            // 5x 0.65 mm perimeters
 jaw_y0 = 8.5;            // Rear-flange hook start (clears 12-deg tilt-in)
 jaw_y1 = 14.2;           // Compact hook block
 truss_w = 5.85;          // 9x 0.65 mm solid truss on bed side (leaves 8.70 mm open right bay)
-lever_base_y = 11.40;    // Lever end at Z = 0 (includes 1.3 mm rear stop; reaches 17.25 at Z = 5.85)
-lever_end_y = 20.60;     // Extended thumb paddle tip on open right side (Z = 9.2..14.55)
+lever_base_y = 12.40;    // Rear stop post 10.80..12.40 (1.60 mm); at Z = 5.85 reaches 18.25 mm
+lever_end_y = 21.40;     // Extended thumb paddle tip on open right side (Z = 9.0..14.55)
 
 /* [Hidden] */
 $fn = $preview ? 36 : 64;
@@ -73,20 +76,21 @@ module round_window_2d(r = 0.80) {
 
 // 1. Closed 4-wall cored keystone front box + uniform 1.95 mm (3-perimeter) J-hinge + bottom rear stop
 module keystone_cored_base_2d() {
-    ramp_dy = hinge_t / cos(atan2(latch_neck_top - bh, 8.10 - 2.20)); // 2.226 mm
+    ramp_dy = hinge_t / cos(atan2(latch_neck_top - bh, catch_front_y - 2.20));
 
     difference() {
         polygon([
             [ 0.00,  0.00],
             [rear_stop_y, 0.00],
-            // Bottom rear positive stop (traps U12's 8.35..9.95 mm bottom catch bar in 2.00 mm groove)
-            [rear_stop_y, -1.65],
-            [rear_stop_y + 1.80, -1.65],
+            // Bottom rear positive stop (2.90 mm wide groove 7.90..10.80 capturing bottom steel bar)
+            [rear_stop_y, -1.85],
+            [rear_stop_y + 1.80, -1.85],
             [rear_stop_y + 2.30,  0.15],
             [rear_stop_y + 2.30,  wall_t],
             [10.20,  wall_t],
+            [10.20, latch_slot_floor],
             [10.20, latch_neck_top],
-            [ 8.10, latch_neck_top],
+            [catch_front_y, latch_neck_top],
             [ 2.20, bh],
             [ 0.00, bh]
         ]);
@@ -96,10 +100,10 @@ module keystone_cored_base_2d() {
             polygon([
                 [hinge_t, j_slot_bot],
                 [ 4.60,   j_slot_bot],
-                [ 7.60,   latch_slot_floor],
+                [ 7.40,   latch_slot_floor],
                 [11.40,   latch_slot_floor],
                 [11.40,   latch_neck_bot],
-                [ 8.10,   latch_neck_top - ramp_dy],
+                [catch_front_y, latch_neck_top - ramp_dy],
                 [ 2.20,   bh - ramp_dy],
                 [hinge_t, bh - ramp_dy]
             ]);
@@ -111,86 +115,93 @@ module keystone_cored_base_2d() {
     }
 }
 
-// 2. Slot-inset top catch tooth (peak 21.15 mm) & ramped bottom catch hook (-1.65 mm)
+// 2. Slot-inset top catch tooth (peak 21.60 mm, +3.00 mm wall) & ramped bottom catch hook (-1.85 mm)
 module keystone_inset_teeth() {
-    tooth_h = latch_peak_h - latch_neck_top;
-    active_w = bw - 2 * slot_inset;
+    tooth_h = latch_peak_h - latch_neck_top; // 3.00 mm
+    active_w = bw - 2 * slot_inset;          // 11.55 mm centered
 
-    // Top catch tooth ramping cleanly from (2.20, 16.05) up to (8.10, 21.15)
+    // Top catch tooth ramping cleanly from (2.20, 16.05) up to (7.90, 21.60)
     translate([0, 0, slot_inset])
     hull() {
         linear_extrude(height = 0.02)
             polygon([
                 [2.20, bh],
-                [8.10, latch_neck_top],
-                [8.10, latch_neck_top - 0.10],
+                [catch_front_y, latch_neck_top],
+                [catch_front_y, latch_neck_top - 0.10],
                 [2.20, bh - 0.10]
             ]);
         translate([0, 0, tooth_h])
             linear_extrude(height = active_w - tooth_h)
                 polygon([
                     [2.20, bh],
-                    [8.10, latch_peak_h],
-                    [8.10, latch_neck_top - 0.15],
+                    [catch_front_y, latch_peak_h],
+                    [catch_front_y, latch_neck_top - 0.15],
                     [2.20, bh - 0.15]
                 ]);
     }
 
-    // Ramped bottom catch hook matching factory blank (45-deg lead-in 5.20..8.10 -> sharp drop at 8.10)
-    chin_d = 1.65;
+    // Ramped bottom catch hook (-1.85 mm) with crisp cliff at catch_front_y = 7.90 mm
+    chin_d = 1.85;
     translate([0, 0, slot_inset])
     hull() {
         linear_extrude(height = 0.02)
-            translate([5.20, 0.00]) square([2.90, 0.05]);
+            translate([5.00, 0.00]) square([catch_front_y - 5.00, 0.05]);
         translate([0, 0, chin_d])
             linear_extrude(height = active_w - chin_d)
                 polygon([
-                    [5.20,  0.10],
-                    [8.10,  0.10],
-                    [8.10, -chin_d],
-                    [6.85, -chin_d]
+                    [5.00,           0.10],
+                    [catch_front_y,  0.10],
+                    [catch_front_y, -chin_d],
+                    [6.65,          -chin_d]
                 ]);
     }
 }
 
-// 3. Asymmetrical 45-deg extended rear thumb lever with positive rear catch stop at Y = 10.10 mm
+// 3. Asymmetrical 45-deg extended rear thumb lever (split into convex pieces so the
+//    2.90 mm x 3.00 mm catch pocket keeps razor-sharp 90-degree vertical walls!)
 module asymmetrical_lever() {
-    ramp_z = lever_end_y - lever_base_y; // 9.20 mm (exact 45 deg: dY/dZ = 1.0)
+    ramp_z = lever_end_y - lever_base_y; // 9.00 mm (exact 45 deg: dY/dZ = 1.0)
+
+    // 3a. Flat 45-deg swept lever beam (strictly below latch_neck_top = 18.60 mm inside pocket)
     hull() {
         linear_extrude(height = 0.02)
-            polygon([
-                [10.00,        latch_neck_bot],
-                [lever_base_y, latch_neck_bot],
-                [lever_base_y, 20.65],
-                [rear_stop_y,  20.65],
-                [rear_stop_y,  latch_neck_top],
-                [10.00,        latch_neck_top]
-            ]);
+            translate([10.00, latch_neck_bot])
+                square([lever_base_y - 10.00, hinge_t]);
         translate([0, 0, ramp_z])
             linear_extrude(height = bw - ramp_z)
-                polygon([
-                    [10.00,       latch_neck_bot],
-                    [lever_end_y, latch_neck_bot],
-                    [lever_end_y, 20.20],
-                    [lever_base_y, 20.20],
-                    [lever_base_y, 20.65],
-                    [rear_stop_y,  20.65],
-                    [rear_stop_y,  latch_neck_top],
-                    [10.00,       latch_neck_top]
-                ]);
+                translate([10.00, latch_neck_bot])
+                    square([lever_end_y - 10.00, hinge_t]);
     }
-    grip_z0 = 7.00;
+
+    // 3b. Crisp 90-degree full-width rear stop post at Y = 10.80..12.40 mm (+2.50 mm tall)
+    linear_extrude(height = bw)
+        translate([rear_stop_y, latch_neck_top - 0.10])
+            square([lever_base_y - rear_stop_y, latch_rear_stop_h - latch_neck_top + 0.10]);
+
+    // 3c. Stiffening upper rib on the rear thumb paddle behind lever_base_y (45-deg self-supporting)
+    hull() {
+        linear_extrude(height = 0.02)
+            translate([lever_base_y - 0.40, latch_neck_top - 0.10])
+                square([0.40, 1.30]);
+        translate([0, 0, ramp_z])
+            linear_extrude(height = bw - ramp_z)
+                translate([lever_base_y - 0.40, latch_neck_top - 0.10])
+                    square([lever_end_y - lever_base_y + 0.40, 1.30]);
+    }
+
+    // 3d. Raised finger-grip tip on the accessible right paddle
+    grip_z0 = 6.80;
     translate([0, 0, grip_z0])
     hull() {
         linear_extrude(height = 0.02)
-            translate([17.60, 20.10]) square([0.45, 0.10]);
+            translate([18.40, 19.70]) square([0.45, 0.10]);
         translate([0, 0, ramp_z - grip_z0])
             linear_extrude(height = bw - ramp_z)
                 polygon([
-                    [17.60,       20.10],
-                    [lever_end_y, 20.10],
-                    [lever_end_y, 21.55],
-                    [18.40,       21.55]
+                    [18.40,       19.70],
+                    [lever_end_y, 19.70],
+                    [lever_end_y, 21.20],
+                    [19.20,       21.20]
                 ]);
     }
 }
@@ -199,18 +210,18 @@ module asymmetrical_lever() {
 module truss_envelope_2d() {
     inner_pts = bezier_curve([
         [10.10, latch_slot_floor],
-        [17.80, 13.80],
-        [21.40, 14.80],
-        [21.60, 18.80],
-        [21.40, 22.80],
-        [17.80, jaw_bot + 0.05],
+        [18.80, 13.20],
+        [22.40, 14.40],
+        [22.60, 18.40],
+        [22.40, 22.40],
+        [18.20, jaw_bot + 0.05],
         [13.20, jaw_bot + 0.05]
     ], splinesteps = 36);
     outer_pts = bezier_curve([
-        [11.80, 0.15],
-        [21.40, 0.15],
-        [28.00, 6.50],
-        [28.40, 18.50],
+        [12.50, 0.15],
+        [22.40, 0.15],
+        [29.00, 6.50],
+        [29.40, 18.50],
         [plat_d, panel_top_rel + 0.05]
     ], splinesteps = 36);
     polygon(concat(
@@ -232,13 +243,13 @@ module multi_branch_truss_2d() {
 
             // Diagonal Branch 1: Keystone upper diaphragm -> lower-mid outer arc
             hull() {
-                translate([15.0, 13.2]) circle(d = wall_t);
-                translate([26.8,  8.5]) circle(d = wall_t);
+                translate([15.5, 12.6]) circle(d = wall_t);
+                translate([27.8,  8.5]) circle(d = wall_t);
             }
             // Diagonal Branch 2: Inner arch / flange-hook root -> upper-mid outer arc
             hull() {
-                translate([18.8, 21.2]) circle(d = wall_t);
-                translate([27.8, 23.0]) circle(d = wall_t);
+                translate([19.4, 21.0]) circle(d = wall_t);
+                translate([28.8, 22.8]) circle(d = wall_t);
             }
         }
     }
@@ -298,6 +309,6 @@ if (part == "installed") {
 } else {
     // Centered cleanly on Z = 0 for immediate MK3S+ slicing
     orange()
-        translate([-14.0, -15.0, 0])
+        translate([-14.5, -15.0, 0])
             keystone_test_coupon();
 }
