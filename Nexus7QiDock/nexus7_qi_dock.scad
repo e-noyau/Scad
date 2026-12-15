@@ -45,8 +45,8 @@ puck_nom_d = 85.0;          // Nominal Nongxiang X820 diameter (mm)
 puck_nom_t = 6.2;           // Nominal Nongxiang X820 thickness (mm)
 puck_d_tol = 0.55;          // Sleeve width clearance -> 85.55 mm smooth slide-in
 puck_t_tol = 0.40;          // Sleeve thickness clearance -> 6.60 mm rattle-free fit
-usbc_rear_relief = 0.65;    // Internal rear-wall keyway -> 7.25 mm total for USB-C plug overmold
-qi_front_wall_t = 1.12;     // True perp front Qi wall behind tab_tol (1.27 mm XY @ 62 deg = 3x 0.45 mm lines)
+usbc_rear_relief = 0.0;     // Uniform 6.60 mm slot (eliminates rear-wall thickness step/ghosting)
+qi_front_wall_t = 1.35;     // True perp front Qi wall behind tab_tol (1.53 mm XY @ 62 deg, hides circular shadow)
 rear_wall_t = 1.83;         // Solid perimeter-only rear sleeve wall (2.07 mm XY @ 62 deg = 0 sliver infill!)
 sleeve_side_wall = 3.225;   // Sleek solid side walls -> 46.0 mm half-width (92.0 mm upper tower)
 sleeve_top_v = 100.5;       // Sleeve top height (1.0 mm flush above seated puck top at 99.5 mm)
@@ -339,11 +339,7 @@ module dock_cutouts() {
                         cuboid([puck_d + 1.6, puck_slot_t + 0.70, 0.4]);
                 }
 
-                // Internal inner-rear-wall keyway (7.25 mm total) along right-side USB-C slide path
-                translate([keyway_cx, plug_yc, (coil_v - 8.0 + sleeve_top_v + 10.0) / 2])
-                    cuboid([21.0, plug_slot_t, sleeve_top_v + 18.0 - coil_v], rounding = 2.0, edges = "Z");
-
-                // Tucked (-74 deg) internal USB-C plug pocket (7.25 mm thick)
+                // Tucked (-76 deg) internal USB-C plug pocket (6.60 mm uniform slot)
                 hull() {
                     translate([(puck_r - 2) * c_dx, plug_yc, coil_v + (puck_r - 2) * c_dv])
                         rotate([0, -cable_deg, 0])
